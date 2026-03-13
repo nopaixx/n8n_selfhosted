@@ -1,0 +1,48 @@
+{
+  "name": "Demo: Webhook + HTTP + Python",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demo-test",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/users/1",
+        "options": {}
+      },
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "webhook_data = {}\nfor item in $input.all():\n  if 'body' in item.json:\n    webhook_data = item.json['body']\n  break\n\nnombre = webhook_data.get('nombre', 'Mundo')\n\nreturn [{'json': {'saludo': f'Hola {nombre}!', 'mensaje': 'Demo con Webhook + HTTP + Python', 'procesado_con': 'Python en n8n'}}]"
+      },
+      "name": "Python Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{"node": "HTTP Request", "type": "main", "index": 0}]]
+    },
+    "HTTP Request": {
+      "main": [[{"node": "Python Code", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
